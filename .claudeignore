@@ -1,0 +1,33 @@
+# Large data files that freeze Claude Code
+substations-full.json
+transmission-lines.geojson
+uk-councils.geojson
+*.geojson
+overhead-lines.zip
+overhead-lines/
+overhead-lines/**
+
+# Large CSV files
+REPD_Publication_Q3_2025.csv
+*.csv
+
+# Large JSON data files
+bess.json
+bess-original-backup.json
+bmu_mapping.json
+
+# Data directory
+0eed5c99-f409-4329-a98e-47f496bb88a2/
+0eed5c99-f409-4329-a98e-47f496bb88a2/**
+
+# Binary and large files
+*.shp
+*.shx
+*.dbf
+*.zip
+*.docx
+.DS_Store
+
+# Cache and temp
+__pycache__/
+*.pyc

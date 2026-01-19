@@ -1,0 +1,433 @@
+{
+  "type": "FeatureCollection",
+  "name": "German Grid Expansion Projects (Netzentwicklungsplan)",
+  "description": "Major transmission grid expansion projects from the Netzentwicklungsplan (NEP)",
+  "source": "https://www.netzentwicklungsplan.de",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "DC1",
+        "name": "SuedLink",
+        "type": "HVDC Underground Cable",
+        "startPoint": "Brunsbüttel/Wilster (SH)",
+        "endPoint": "Großgartach/Grafenrheinfeld (BW/BY)",
+        "operatingVoltage": "HVDC",
+        "capacity": "4 GW",
+        "targetYear": "2028",
+        "operator": "TenneT / TransnetBW",
+        "status": "construction",
+        "description": "Germany's largest HVDC corridor connecting North Sea wind to southern demand centers. 700 km underground cable.",
+        "projectUrl": "https://www.suedlink.com",
+        "investmentEUR": "10000000000"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [9.1333, 53.8833],
+          [9.2500, 53.5000],
+          [9.5000, 53.0000],
+          [9.6000, 52.5000],
+          [9.7000, 52.0000],
+          [9.8000, 51.5000],
+          [9.9000, 51.0000],
+          [9.8000, 50.5000],
+          [9.7000, 50.1000],
+          [9.2000, 49.5000],
+          [9.1500, 49.2000]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "DC2",
+        "name": "SuedOstLink",
+        "type": "HVDC Underground Cable",
+        "startPoint": "Wolmirstedt (ST)",
+        "endPoint": "Isar (BY)",
+        "operatingVoltage": "HVDC",
+        "capacity": "4 GW",
+        "targetYear": "2027",
+        "operator": "50Hertz / TenneT",
+        "status": "construction",
+        "description": "Major HVDC corridor from eastern wind regions to Bavaria. 580 km underground cable.",
+        "projectUrl": "https://www.50hertz.com/suedostlink",
+        "investmentEUR": "5000000000"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [11.6167, 52.2333],
+          [11.7000, 51.8000],
+          [11.8000, 51.3000],
+          [12.0000, 50.8000],
+          [12.2000, 50.3000],
+          [12.4000, 49.8000],
+          [12.5000, 49.3000],
+          [12.3000, 48.8000]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "DC3",
+        "name": "A-Nord",
+        "type": "HVDC Underground Cable",
+        "startPoint": "Emden (NI)",
+        "endPoint": "Osterath (NW)",
+        "operatingVoltage": "HVDC",
+        "capacity": "2 GW",
+        "targetYear": "2027",
+        "operator": "Amprion",
+        "status": "construction",
+        "description": "HVDC connection from North Sea wind landing points to the Ruhr area. 300 km underground cable.",
+        "projectUrl": "https://www.amprion.net/Netzausbau/Aktuelle-Projekte/A-Nord/",
+        "investmentEUR": "2500000000"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [7.2167, 53.3667],
+          [7.1000, 53.0000],
+          [7.0000, 52.5000],
+          [6.9000, 52.0000],
+          [6.8000, 51.5000],
+          [6.6633, 51.2567]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "DC4",
+        "name": "Ultranet",
+        "type": "HVDC Overhead/Hybrid Line",
+        "startPoint": "Osterath (NW)",
+        "endPoint": "Philippsburg (BW)",
+        "operatingVoltage": "HVDC",
+        "capacity": "2 GW",
+        "targetYear": "2026",
+        "operator": "Amprion / TransnetBW",
+        "status": "construction",
+        "description": "HVDC corridor using hybrid technology (partly existing AC corridors). Links Rhineland to Baden-Württemberg.",
+        "projectUrl": "https://www.amprion.net/Netzausbau/Aktuelle-Projekte/Ultranet/",
+        "investmentEUR": "1500000000"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [6.6633, 51.2567],
+          [6.8000, 50.9000],
+          [7.0000, 50.5000],
+          [7.5000, 50.1000],
+          [7.8000, 49.7000],
+          [8.1000, 49.4000],
+          [8.4431, 49.2544]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "DC5",
+        "name": "NordOstLink",
+        "type": "HVDC Underground Cable",
+        "startPoint": "Heide (SH)",
+        "endPoint": "Schwerin area (MV)",
+        "operatingVoltage": "HVDC",
+        "capacity": "2 GW",
+        "targetYear": "2035",
+        "operator": "TenneT / 50Hertz",
+        "status": "planning",
+        "description": "New HVDC corridor to connect North Sea wind with northeastern grid.",
+        "projectUrl": "https://www.netzentwicklungsplan.de"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [9.0833, 54.1833],
+          [9.5000, 54.0000],
+          [10.0000, 53.8000],
+          [10.5000, 53.7000],
+          [11.0000, 53.6500],
+          [11.4000, 53.6300]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "P43",
+        "name": "Wahle-Mecklar",
+        "type": "380kV Overhead Line",
+        "startPoint": "Wahle (NI)",
+        "endPoint": "Mecklar (HE)",
+        "operatingVoltage": "380",
+        "capacity": "3600 MW",
+        "targetYear": "2024",
+        "operator": "TenneT",
+        "status": "operational",
+        "description": "Major 380kV reinforcement connecting Lower Saxony wind to central Germany. Now operational.",
+        "projectUrl": "https://www.tennet.eu"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [10.3500, 52.2833],
+          [10.2000, 51.9000],
+          [10.0000, 51.5000],
+          [9.8000, 51.1000],
+          [9.7833, 50.9167]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "P44mod",
+        "name": "Elbe Crossing / Stade-Dollern",
+        "type": "380kV Underground/Overhead Line",
+        "startPoint": "Stade (NI)",
+        "endPoint": "Dollern (NI)",
+        "operatingVoltage": "380",
+        "targetYear": "2026",
+        "operator": "TenneT",
+        "status": "construction",
+        "description": "Elbe river crossing with underground cable section. Key for North Sea grid integration.",
+        "projectUrl": "https://www.tennet.eu"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [9.4667, 53.6000],
+          [9.5000, 53.5500],
+          [9.5333, 53.5000]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "OST",
+        "name": "Ostbayernring",
+        "type": "380kV Overhead Line",
+        "startPoint": "Redwitz (BY)",
+        "endPoint": "Schwandorf (BY)",
+        "operatingVoltage": "380",
+        "capacity": "3600 MW",
+        "targetYear": "2027",
+        "operator": "TenneT",
+        "status": "construction",
+        "description": "Eastern Bavaria ring reinforcement. Upgrade of existing 220kV to 380kV.",
+        "projectUrl": "https://www.tennet.eu/ostbayernring"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [11.2000, 50.1833],
+          [11.5000, 49.9000],
+          [11.8000, 49.6000],
+          [12.1000, 49.3333]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "NWS",
+        "name": "Northwest Connection (NordWestStrom)",
+        "type": "380kV Overhead Line",
+        "startPoint": "Conneforde (NI)",
+        "endPoint": "Cloppenburg (NI)",
+        "operatingVoltage": "380",
+        "targetYear": "2026",
+        "operator": "TenneT",
+        "status": "construction",
+        "description": "New 380kV line for offshore wind integration in northwest Germany.",
+        "projectUrl": "https://www.tennet.eu"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [7.9500, 53.4167],
+          [7.9000, 53.2000],
+          [7.9833, 52.8500]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "UCTE1",
+        "name": "Germany-Belgium Interconnector",
+        "type": "380kV Upgrade",
+        "startPoint": "Oberzier (NW)",
+        "endPoint": "Belgian Border",
+        "operatingVoltage": "380",
+        "capacity": "1000 MW",
+        "targetYear": "2025",
+        "operator": "Amprion",
+        "status": "construction",
+        "description": "Cross-border capacity increase with Belgium.",
+        "projectUrl": "https://www.amprion.net"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [6.4333, 50.8833],
+          [6.2500, 50.8500],
+          [6.1000, 50.8000]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "NSN",
+        "name": "NordSeeNetz Cluster Connections",
+        "type": "HVDC Offshore Platform",
+        "startPoint": "North Sea Offshore Clusters",
+        "endPoint": "Wilhelmshaven/Hilgenriedersiel",
+        "operatingVoltage": "HVDC",
+        "capacity": "8 GW total",
+        "targetYear": "2030",
+        "operator": "TenneT",
+        "status": "construction",
+        "description": "Offshore grid hub platforms connecting North Sea wind farms. Multiple DC connections.",
+        "projectUrl": "https://www.tennet.eu/offshore"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [6.5000, 54.5000],
+          [6.8000, 54.0000],
+          [7.2000, 53.6000],
+          [8.0000, 53.5167]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "BO1",
+        "name": "BorWin6",
+        "type": "HVDC Offshore Connection",
+        "startPoint": "BorWin Cluster (North Sea)",
+        "endPoint": "Emden (NI)",
+        "operatingVoltage": "HVDC",
+        "capacity": "900 MW",
+        "targetYear": "2027",
+        "operator": "TenneT",
+        "status": "construction",
+        "description": "HVDC connection from BorWin offshore cluster to mainland.",
+        "projectUrl": "https://www.tennet.eu"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [6.2000, 54.3333],
+          [6.5000, 54.0000],
+          [6.9000, 53.6000],
+          [7.2167, 53.3667]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "SUB-KUPFERZELL",
+        "name": "Kupferzell Substation Expansion",
+        "type": "Substation Upgrade",
+        "location": "Kupferzell (BW)",
+        "operatingVoltage": "380",
+        "targetYear": "2026",
+        "operator": "TransnetBW",
+        "status": "construction",
+        "description": "Major grid node expansion including 250 MW battery storage. SuedLink landing point.",
+        "projectUrl": "https://www.transnetbw.de"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [9.6894, 49.2272]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "SUB-BRUNSBUTTEL",
+        "name": "Brunsbüttel Grid Hub",
+        "type": "Substation/Converter Station",
+        "location": "Brunsbüttel (SH)",
+        "operatingVoltage": "HVDC",
+        "targetYear": "2028",
+        "operator": "TenneT",
+        "status": "construction",
+        "description": "Major HVDC converter station for SuedLink and offshore wind. LNG terminal connection.",
+        "projectUrl": "https://www.suedlink.com"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [9.1333, 53.8833]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "SUB-WOLMIRSTEDT",
+        "name": "Wolmirstedt Converter Station",
+        "type": "HVDC Converter Station",
+        "location": "Wolmirstedt (ST)",
+        "operatingVoltage": "HVDC",
+        "targetYear": "2027",
+        "operator": "50Hertz",
+        "status": "construction",
+        "description": "Northern terminus of SuedOstLink HVDC corridor.",
+        "projectUrl": "https://www.50hertz.com/suedostlink"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [11.6167, 52.2333]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "SUB-ISAR",
+        "name": "Isar Converter Station",
+        "type": "HVDC Converter Station",
+        "location": "Isar/Landshut (BY)",
+        "operatingVoltage": "HVDC",
+        "targetYear": "2027",
+        "operator": "TenneT",
+        "status": "construction",
+        "description": "Southern terminus of SuedOstLink. At former Isar nuclear plant site.",
+        "projectUrl": "https://www.50hertz.com/suedostlink"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [12.2833, 48.6000]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "projectCode": "SUB-OSTERATH",
+        "name": "Osterath HVDC Station",
+        "type": "HVDC Converter Station",
+        "location": "Osterath/Meerbusch (NW)",
+        "operatingVoltage": "HVDC",
+        "targetYear": "2026",
+        "operator": "Amprion",
+        "status": "construction",
+        "description": "Major grid hub connecting A-Nord and Ultranet HVDC corridors. 100 MW battery storage.",
+        "projectUrl": "https://www.amprion.net"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [6.6633, 51.2567]
+      }
+    }
+  ]
+}

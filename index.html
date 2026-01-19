@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Germany Electricity Grid Infrastructure Map</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Leaflet MarkerCluster CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 0.25rem;
+        }
+
+        .controls {
+            padding: 1rem 2rem;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-container {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        #search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        #search-input:focus {
+            outline: none;
+            border-color: #1a1a2e;
+            box-shadow: 0 0 0 3px rgba(26, 26, 46, 0.1);
+        }
+
+        #suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #dee2e6;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .suggestion-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f3f5;
+            transition: background-color 0.2s;
+        }
+
+        .suggestion-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .substation-name {
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .substation-details {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #dee2e6;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            border-color: #1a1a2e;
+            background: #f8f9fa;
+        }
+
+        .filter-btn.active {
+            background: #1a1a2e;
+            color: white;
+            border-color: #1a1a2e;
+        }
+
+        #map {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .info-panel {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            max-width: 300px;
+        }
+
+        .info-panel h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: #212529;
+        }
+
+        .info-panel p {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-panel .stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+        }
+
+        .leaflet-popup-content {
+            margin: 0.75rem;
+        }
+
+        .popup-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 0.5rem;
+        }
+
+        .popup-detail {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin: 0.25rem 0;
+        }
+
+        .popup-voltage {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: #1a1a2e;
+            color: white;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+
+        .legend {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+            max-width: 95%;
+        }
+
+        .legend-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .legend-section h4 {
+            font-size: 0.75rem;
+            margin: 0 0 0.2rem 0;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .legend-items {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid #333;
+        }
+
+        .landkreis-info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: white;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            min-width: 150px;
+        }
+
+        .landkreis-info h4 {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+        }
+
+        .landkreis-info .landkreis-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .options-dropdown {
+            position: relative;
+        }
+
+        .options-toggle {
+            padding: 0.5rem 1rem;
+            border: 2px solid #dee2e6;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .options-toggle:hover {
+            border-color: #1a1a2e;
+            background: #f8f9fa;
+        }
+
+        .options-panel {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1rem;
+            min-width: 280px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            margin-top: 4px;
+        }
+
+        .options-panel.open {
+            display: block;
+        }
+
+        .option-group {
+            margin-bottom: 1rem;
+        }
+
+        .option-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .option-group h5 {
+            margin: 0 0 0.5rem 0;
+            color: #6c757d;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .option-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.4rem 0;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .option-group label input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+        }
+
+        .bess-filter-buttons {
+            display: flex;
+            gap: 0.25rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .bess-filter-buttons .filter-btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .copy-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            z-index: 10000;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .copy-toast.show {
+            opacity: 1;
+        }
+
+        /* Loading overlay styles */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.3s ease;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #dee2e6;
+            border-top: 4px solid #1a1a2e;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 1rem;
+            font-size: 1rem;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .loading-progress {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        /* MarkerCluster custom styling */
+        .marker-cluster-small {
+            background-color: rgba(220, 53, 69, 0.6);
+        }
+        .marker-cluster-small div {
+            background-color: rgba(220, 53, 69, 0.8);
+        }
+        .marker-cluster-medium {
+            background-color: rgba(220, 53, 69, 0.6);
+        }
+        .marker-cluster-medium div {
+            background-color: rgba(220, 53, 69, 0.8);
+        }
+        .marker-cluster-large {
+            background-color: rgba(220, 53, 69, 0.6);
+        }
+        .marker-cluster-large div {
+            background-color: rgba(220, 53, 69, 0.8);
+        }
+        .marker-cluster {
+            background-clip: padding-box;
+            border-radius: 20px;
+        }
+        .marker-cluster div {
+            width: 30px;
+            height: 30px;
+            margin-left: 5px;
+            margin-top: 5px;
+            text-align: center;
+            border-radius: 15px;
+            font: 12px "Helvetica Neue", Arial, Helvetica, sans-serif;
+            color: white;
+            font-weight: bold;
+        }
+        .marker-cluster span {
+            line-height: 30px;
+        }
+
+        /* Hide tiny clusters (3 or fewer) - they auto-spiderfy */
+        .marker-cluster-tiny {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loading-text">Loading map data...</div>
+        <div class="loading-progress" id="loading-progress">Initializing...</div>
+    </div>
+
+    <header>
+        <h1>Germany Electricity Grid Infrastructure Map</h1>
+        <div class="subtitle">High-Voltage Substations, 380kV Transmission Lines, Battery Storage, and Grid Projects</div>
+    </header>
+
+    <div class="controls">
+        <div class="search-container">
+            <input
+                type="text"
+                id="search-input"
+                placeholder="Search substations or BESS (e.g., Kupferzell, Jardelund)..."
+                autocomplete="off"
+            >
+            <div id="suggestions"></div>
+        </div>
+
+
+        <div class="options-dropdown">
+            <button class="options-toggle" onclick="toggleOptions(event)">
+                Options
+            </button>
+            <div class="options-panel" id="options-panel">
+                <div class="option-group">
+                    <h5>Layers</h5>
+                    <label><input type="checkbox" id="toggle-substations" checked> Substations</label>
+                    <label><input type="checkbox" id="toggle-lines" checked> Transmission Lines</label>
+                    <label><input type="checkbox" id="toggle-nep"> NEP Grid Projects</label>
+                    <label><input type="checkbox" id="toggle-landkreise"> Landkreise Boundaries</label>
+                    <label><input type="checkbox" id="toggle-bess" checked> BESS Assets</label>
+                </div>
+                <div class="option-group">
+                    <h5>Substation Filters</h5>
+                    <p style="font-size: 0.75rem; color: #6c757d; margin-bottom: 0.5rem;">For 50MW+ BESS connection points</p>
+                    <label><input type="checkbox" id="filter-380kv" checked> 380kV Substations <span id="count-380kv" style="color: #6c757d;">(0)</span></label>
+                    <label><input type="checkbox" id="filter-220kv" checked> 220kV Substations <span id="count-220kv" style="color: #6c757d;">(0)</span></label>
+                    <label><input type="checkbox" id="filter-110kv-trans"> 110kV Transmission <span id="count-110kv-trans" style="color: #6c757d;">(0)</span></label>
+                    <label><input type="checkbox" id="filter-show-all"> Show All Substations <span id="count-all" style="color: #6c757d;">(0)</span></label>
+                </div>
+                <div class="option-group">
+                    <h5>BESS Filters</h5>
+                    <div class="bess-filter-buttons bess-filters">
+                        <button class="filter-btn bess-filter active" data-bess-filter="all">All</button>
+                        <button class="filter-btn bess-filter" data-bess-filter="operational">Operational</button>
+                        <button class="filter-btn bess-filter" data-bess-filter="construction">Construction</button>
+                        <button class="filter-btn bess-filter" data-bess-filter="permitted">Permitted</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="position: relative; flex: 1;">
+        <div id="map"></div>
+
+        <div class="landkreis-info" id="landkreis-info" style="display: none;">
+            <h4>Landkreis/Stadt</h4>
+            <div class="landkreis-name">Hover over an area</div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-section">
+                <h4>Substations</h4>
+                <div class="legend-items">
+                    <div class="legend-item"><div class="legend-color" style="background: #dc3545;"></div><span>380kV</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #fd7e14;"></div><span>220kV</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #ffc107;"></div><span>110kV</span></div>
+                </div>
+            </div>
+            <div class="legend-section">
+                <h4>Lines (380kV)</h4>
+                <div class="legend-items">
+                    <div class="legend-item"><div style="width: 18px; height: 3px; background: #dc3545; border-radius: 2px;"></div><span>380kV</span></div>
+                    <div class="legend-item" id="nep-legend" style="display: none;"><div style="width: 18px; height: 0; border-top: 2px dashed #e91e63;"></div><span>NEP</span></div>
+                </div>
+            </div>
+            <div class="legend-section">
+                <h4>BESS</h4>
+                <div class="legend-items">
+                    <div class="legend-item"><div style="width: 10px; height: 10px; background: #00bcd4; transform: rotate(45deg); border: 1px solid #333;"></div><span style="margin-left: 2px;">Operational</span></div>
+                    <div class="legend-item"><div style="width: 10px; height: 10px; background: #ff9800; transform: rotate(45deg); border: 1px solid #333;"></div><span style="margin-left: 2px;">Construction</span></div>
+                    <div class="legend-item"><div style="width: 10px; height: 10px; background: #4caf50; transform: rotate(45deg); border: 1px solid #333;"></div><span style="margin-left: 2px;">Permitted</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet MarkerCluster JS -->
+    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+
+    <script>
+        // Initialize the map centered on Germany
+        const map = L.map('map').setView([51.1657, 10.4515], 6);
+
+        // Define base map layers
+        const osmDetailed = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 18
+        });
+
+        const cartoLight = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '© OpenStreetMap contributors, © CARTO',
+            maxZoom: 19
+        });
+
+        const cartoVoyager = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            attribution: '© OpenStreetMap contributors, © CARTO',
+            maxZoom: 19
+        });
+
+        const esriSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: '© Esri, Maxar, Earthstar Geographics',
+            maxZoom: 18
+        });
+
+        // Add default layer
+        cartoLight.addTo(map);
+
+        // Layer control
+        const baseMaps = {
+            "Simple (Cities)": cartoLight,
+            "Detailed (OSM)": osmDetailed,
+            "Voyager": cartoVoyager,
+            "Satellite": esriSatellite
+        };
+
+        L.control.layers(baseMaps, null, { position: 'topright' }).addTo(map);
+
+        // Loading overlay functions
+        function updateLoadingStatus(text, progress) {
+            document.getElementById('loading-text').textContent = text;
+            if (progress) {
+                document.getElementById('loading-progress').textContent = progress;
+            }
+        }
+
+        function hideLoadingOverlay() {
+            document.getElementById('loading-overlay').classList.add('hidden');
+        }
+
+        // Track loading state
+        const loadingState = {
+            transmissionLoaded: false,
+            substationsLoaded: false,
+            bessLoaded: false,
+            checkComplete: function() {
+                if (this.transmissionLoaded && this.substationsLoaded && this.bessLoaded) {
+                    hideLoadingOverlay();
+                }
+            }
+        };
+
+        // Store substations data
+        let substationsData = [];
+        let markers = [];
+
+        // Marker cluster group for substations
+        let substationCluster = null;
+
+        // Store BESS data
+        let bessData = [];
+        let bessMarkers = [];
+        let currentBessFilter = 'all';
+
+        // Color coding by voltage (German levels)
+        const voltageColors = {
+            '380kV': '#dc3545',
+            '220kV': '#fd7e14',
+            '110kV': '#ffc107',
+            '60kV': '#28a745'
+        };
+
+        // Transmission line colors by voltage
+        const lineColors = {
+            '380': '#dc3545',
+            '220': '#fd7e14',
+            '110': '#ffc107'
+        };
+
+        // BESS status colors
+        const bessStatusColors = {
+            'operational': '#00bcd4',
+            'construction': '#ff9800',
+            'permitted': '#4caf50',
+            'planning': '#9e9e9e',
+            'other': '#9e9e9e'
+        };
+
+        // Calculate marker size based on zoom level
+        function getMarkerRadius(zoom) {
+            if (zoom <= 5) return 3;
+            if (zoom >= 12) return 10;
+            return 3 + (zoom - 5) * 1;
+        }
+
+        function getBessMarkerSize(zoom) {
+            if (zoom <= 5) return 8;
+            if (zoom >= 12) return 18;
+            return 8 + (zoom - 5) * 1.4;
+        }
+
+        // Update all marker sizes when zoom changes
+        function updateMarkerSizes() {
+            const zoom = map.getZoom();
+            const radius = getMarkerRadius(zoom);
+            const bessSize = getBessMarkerSize(zoom);
+            const weight = radius > 5 ? 2 : 1;
+
+            markers.forEach(marker => {
+                marker.setRadius(radius);
+                marker.setStyle({ weight: weight });
+            });
+
+            bessMarkers.forEach(marker => {
+                if (marker.bessData) {
+                    const color = bessStatusColors[marker.bessData.status] || bessStatusColors['other'];
+                    marker.setIcon(createDiamondIcon(color, bessSize));
+                }
+            });
+        }
+
+        map.on('zoomend', updateMarkerSizes);
+
+        // Canvas renderer for better performance with many lines
+        const canvasRenderer = L.canvas({ padding: 0.5 });
+
+        // Load transmission lines
+        let transmissionLayer = null;
+        updateLoadingStatus('Loading transmission lines...', 'This may take a moment');
+        fetch('transmission-lines-de.geojson')
+            .then(response => response.json())
+            .then(data => {
+                transmissionLayer = L.geoJSON(data, {
+                    renderer: canvasRenderer,  // Use canvas for better performance
+                    style: function(feature) {
+                        const voltage = feature.properties.OPERATING_ || '380';
+                        const color = lineColors[voltage] || '#dc3545';
+                        return {
+                            color: color,
+                            weight: 3,
+                            opacity: 0.8
+                        };
+                    },
+                    onEachFeature: function(feature, layer) {
+                        const props = feature.properties;
+                        const voltage = props.OPERATING_ || 'Unknown';
+                        const name = props.name || props.ref || 'Transmission Line';
+                        const operator = props.operator || 'Unknown';
+
+                        let popupContent = `
+                            <div class="popup-title">${name}</div>
+                            <div class="popup-detail"><strong>Operator:</strong> ${operator}</div>
+                            <div class="popup-voltage">${voltage}kV Transmission Line</div>
+                        `;
+                        layer.bindPopup(popupContent);
+                    }
+                }).addTo(map);
+                console.log('Loaded transmission lines:', data.features.length);
+                loadingState.transmissionLoaded = true;
+                loadingState.checkComplete();
+            })
+            .catch(error => {
+                console.log('Transmission lines not loaded:', error.message);
+                loadingState.transmissionLoaded = true;
+                loadingState.checkComplete();
+            });
+
+        // NEP status colors
+        const nepStatusColors = {
+            'construction': '#e91e63',
+            'planning': '#9c27b0',
+            'operational': '#4caf50'
+        };
+
+        // Load NEP (Netzentwicklungsplan) grid expansion projects
+        let nepLayer = null;
+        let nepPointsLayer = null;
+        fetch('nep-projects.geojson')
+            .then(response => response.json())
+            .then(data => {
+                // Create layer for lines
+                nepLayer = L.geoJSON(data, {
+                    filter: function(feature) {
+                        return feature.geometry.type === 'LineString';
+                    },
+                    style: function(feature) {
+                        const status = feature.properties.status || 'planning';
+                        const color = nepStatusColors[status] || '#e91e63';
+                        return {
+                            color: color,
+                            weight: 2.5,
+                            opacity: 0.7,
+                            dashArray: '6, 10'
+                        };
+                    },
+                    onEachFeature: function(feature, layer) {
+                        const props = feature.properties;
+                        const voltage = props.operatingVoltage === 'HVDC' ? 'HVDC' : props.operatingVoltage + 'kV';
+                        const capacity = props.capacity ? ` (${props.capacity})` : '';
+                        const investment = props.investmentEUR ? `<div class="popup-detail"><strong>Investment:</strong> €${(parseInt(props.investmentEUR)/1000000000).toFixed(1)}bn</div>` : '';
+                        const projectLink = props.projectUrl ? `<div style="margin-top: 8px;"><a href="${props.projectUrl}" target="_blank" rel="noopener" style="color: #e91e63; text-decoration: none; font-weight: 500;">View project details</a></div>` : '';
+
+                        const popupContent = `
+                            <div class="popup-title">${props.projectCode}: ${props.name}</div>
+                            <div style="display: inline-block; padding: 2px 8px; background: #e91e63; color: white; border-radius: 4px; font-size: 0.75rem; margin-bottom: 8px;">Netzentwicklungsplan</div>
+                            <div class="popup-detail"><strong>Route:</strong> ${props.startPoint} → ${props.endPoint}</div>
+                            <div class="popup-detail"><strong>Type:</strong> ${props.type}</div>
+                            <div class="popup-detail"><strong>Voltage:</strong> ${voltage}${capacity}</div>
+                            <div class="popup-detail"><strong>Target:</strong> ${props.targetYear}</div>
+                            <div class="popup-detail"><strong>Operator:</strong> ${props.operator}</div>
+                            <div class="popup-detail"><strong>Status:</strong> <span style="text-transform: capitalize;">${props.status}</span></div>
+                            ${investment}
+                            ${props.description ? `<div class="popup-detail" style="margin-top: 8px; font-style: italic;">${props.description}</div>` : ''}
+                            ${projectLink}
+                        `;
+                        layer.bindPopup(popupContent);
+                    }
+                });
+
+                // Create layer for point markers (substations/converters)
+                nepPointsLayer = L.geoJSON(data, {
+                    filter: function(feature) {
+                        return feature.geometry.type === 'Point';
+                    },
+                    pointToLayer: function(feature, latlng) {
+                        return L.circleMarker(latlng, {
+                            radius: 8,
+                            fillColor: '#e91e63',
+                            color: '#fff',
+                            weight: 2,
+                            opacity: 1,
+                            fillOpacity: 0.8
+                        });
+                    },
+                    onEachFeature: function(feature, layer) {
+                        const props = feature.properties;
+                        const voltage = props.operatingVoltage === 'HVDC' ? 'HVDC' : props.operatingVoltage + 'kV';
+                        const projectLink = props.projectUrl ? `<div style="margin-top: 8px;"><a href="${props.projectUrl}" target="_blank" rel="noopener" style="color: #e91e63; text-decoration: none; font-weight: 500;">View project details</a></div>` : '';
+
+                        const popupContent = `
+                            <div class="popup-title">${props.projectCode}: ${props.name}</div>
+                            <div style="display: inline-block; padding: 2px 8px; background: #e91e63; color: white; border-radius: 4px; font-size: 0.75rem; margin-bottom: 8px;">Netzentwicklungsplan</div>
+                            <div class="popup-detail"><strong>Location:</strong> ${props.location}</div>
+                            <div class="popup-detail"><strong>Type:</strong> ${props.type}</div>
+                            <div class="popup-detail"><strong>Voltage:</strong> ${voltage}</div>
+                            <div class="popup-detail"><strong>Target:</strong> ${props.targetYear}</div>
+                            <div class="popup-detail"><strong>Operator:</strong> ${props.operator}</div>
+                            <div class="popup-detail"><strong>Status:</strong> <span style="text-transform: capitalize;">${props.status}</span></div>
+                            ${props.description ? `<div class="popup-detail" style="margin-top: 8px; font-style: italic;">${props.description}</div>` : ''}
+                            ${projectLink}
+                        `;
+                        layer.bindPopup(popupContent);
+                    }
+                });
+
+                console.log('Loaded NEP projects:', data.features.length);
+            })
+            .catch(error => {
+                console.log('NEP projects not loaded:', error.message);
+            });
+
+        // Landkreise boundaries layer (lazy loaded)
+        let landkreisLayer = null;
+        let landkreisDataLoaded = false;
+        let landkreisLoadingPromise = null;
+        const landkreisInfoPanel = document.getElementById('landkreis-info');
+        const landkreisNameElement = landkreisInfoPanel.querySelector('.landkreis-name');
+
+        // Default style for Landkreise boundaries
+        const landkreisDefaultStyle = {
+            fillColor: '#3388ff',
+            weight: 1,
+            opacity: 0.6,
+            color: '#2255aa',
+            fillOpacity: 0.1
+        };
+
+        // Highlighted style on hover
+        const landkreisHighlightStyle = {
+            fillColor: '#3388ff',
+            weight: 2,
+            opacity: 1,
+            color: '#2255aa',
+            fillOpacity: 0.3
+        };
+
+        // Lazy load Landkreise boundaries
+        function loadLandkreiseBoundaries() {
+            if (landkreisLoadingPromise) return landkreisLoadingPromise;
+
+            landkreisLoadingPromise = fetch('germany-landkreise.geojson')
+                .then(response => response.json())
+                .then(data => {
+                    landkreisLayer = L.geoJSON(data, {
+                        style: landkreisDefaultStyle,
+                        onEachFeature: function(feature, layer) {
+                            layer.on({
+                                mouseover: function(e) {
+                                    const layer = e.target;
+                                    layer.setStyle(landkreisHighlightStyle);
+                                    layer.bringToFront();
+
+                                    const name = feature.properties.name || feature.properties.LAD24NM || 'Unknown';
+                                    landkreisNameElement.textContent = name;
+                                    if (document.getElementById('toggle-landkreise').checked) {
+                                        landkreisInfoPanel.style.display = 'block';
+                                    }
+                                },
+                                mouseout: function(e) {
+                                    landkreisLayer.resetStyle(e.target);
+                                    landkreisNameElement.textContent = 'Hover over an area';
+                                },
+                                click: function(e) {
+                                    const name = feature.properties.name || feature.properties.LAD24NM || 'Unknown';
+                                    showLandkreisBessWindow(name);
+                                }
+                            });
+                        }
+                    });
+
+                    landkreisDataLoaded = true;
+                    console.log('Loaded Landkreise boundaries:', data.features.length);
+                    return landkreisLayer;
+                })
+                .catch(error => {
+                    console.log('Landkreise boundaries not loaded:', error.message);
+                    landkreisLoadingPromise = null;
+                    throw error;
+                });
+
+            return landkreisLoadingPromise;
+        }
+
+        // Hide landkreis info when mouse leaves the map
+        document.getElementById('map').addEventListener('mouseleave', function() {
+            landkreisInfoPanel.style.display = 'none';
+        });
+
+        // Load substations data
+        updateLoadingStatus('Loading substations...', 'Processing 8,700+ markers');
+        fetch('substations-de.json')
+            .then(response => response.json())
+            .then(data => {
+                substationsData = data;
+                updateLoadingStatus('Loading substations...', `Loaded ${data.length} substations`);
+                // Load saved filter preferences from localStorage
+                loadFilterPreferences();
+                // Update filter counts in UI
+                updateFilterCounts();
+                // Setup filter checkbox event listeners
+                setupSubstationFilters();
+                // Apply filters and display substations
+                applySubstationFilters();
+                setupSearch();
+                loadingState.substationsLoaded = true;
+                loadingState.checkComplete();
+            })
+            .catch(error => {
+                console.error('Error loading data:', error);
+                alert('Error loading substation data. Please run fetch_substations_de.py first.');
+                loadingState.substationsLoaded = true;
+                loadingState.checkComplete();
+            });
+
+        // Load BESS data
+        updateLoadingStatus('Loading BESS assets...', 'Battery storage sites');
+        fetch('bess-de.json')
+            .then(response => response.json())
+            .then(data => {
+                bessData = data;
+                if (bessData.length > 0) {
+                    displayBess(bessData);
+                    console.log('Loaded BESS assets:', bessData.length);
+                }
+                loadingState.bessLoaded = true;
+                loadingState.checkComplete();
+            })
+            .catch(error => {
+                console.log('BESS data not loaded:', error.message);
+                document.getElementById('toggle-bess').parentElement.style.display = 'none';
+                document.querySelectorAll('.bess-filters').forEach(el => el.style.display = 'none');
+                loadingState.bessLoaded = true;
+                loadingState.checkComplete();
+            });
+
+        // Display substations on map with marker clustering
+        function displaySubstations(substations) {
+            // Remove existing cluster layer if it exists
+            if (substationCluster) {
+                map.removeLayer(substationCluster);
+            }
+
+            // Clear markers array
+            markers = [];
+
+            // Create new cluster group with performance options
+            substationCluster = L.markerClusterGroup({
+                chunkedLoading: true,           // Load markers in chunks to prevent UI freeze
+                chunkProgress: function(processed, total) {
+                    // Optional: could update a progress bar here
+                    console.log(`Processing markers: ${processed}/${total}`);
+                },
+                maxClusterRadius: 35,           // Reduced from 50 to avoid small clusters
+                spiderfyOnMaxZoom: true,        // Spiderfy when fully zoomed
+                showCoverageOnHover: false,     // Don't show cluster bounds on hover
+                disableClusteringAtZoom: 11,    // Show individual markers at zoom >= 11
+                iconCreateFunction: function(cluster) {
+                    const childCount = cluster.getChildCount();
+                    // Don't show cluster icon for 3 or fewer - will be spiderfied
+                    if (childCount <= 3) {
+                        return new L.DivIcon({
+                            html: '',
+                            className: 'marker-cluster-tiny',
+                            iconSize: new L.Point(1, 1)
+                        });
+                    }
+                    let c = ' marker-cluster-';
+                    if (childCount < 50) {
+                        c += 'small';
+                    } else if (childCount < 200) {
+                        c += 'medium';
+                    } else {
+                        c += 'large';
+                    }
+                    return new L.DivIcon({
+                        html: '<div><span>' + childCount + '</span></div>',
+                        className: 'marker-cluster' + c,
+                        iconSize: new L.Point(40, 40)
+                    });
+                }
+            });
+
+            // Auto-spiderfy clusters with 3 or fewer markers
+            substationCluster.on('animationend', function() {
+                this.eachLayer(function(layer) {
+                    if (layer instanceof L.MarkerCluster && layer.getChildCount() <= 3) {
+                        layer.spiderfy();
+                    }
+                });
+            });
+
+            // Also spiderfy small clusters when they first appear
+            substationCluster.on('clusterclick', function(e) {
+                if (e.layer.getChildCount() <= 3) {
+                    e.layer.spiderfy();
+                }
+            });
+
+            const radius = getMarkerRadius(map.getZoom());
+
+            substations.forEach(station => {
+                const color = voltageColors[station.voltage] || '#6c757d';
+
+                const marker = L.circleMarker([station.lat, station.lng], {
+                    radius: radius,
+                    fillColor: color,
+                    color: '#333',
+                    weight: radius > 5 ? 2 : 1,
+                    opacity: 1,
+                    fillOpacity: 0.8
+                });
+
+                const tsoInfo = station.tso ? `<div class="popup-detail"><strong>TSO:</strong> ${station.tso}</div>` : '';
+                const popupContent = `
+                    <div class="popup-title">${station.name}</div>
+                    <div class="popup-detail"><strong>Type:</strong> ${station.type}</div>
+                    <div class="popup-detail"><strong>Operator:</strong> ${station.operator}</div>
+                    ${tsoInfo}
+                    <div class="popup-voltage">${station.voltage}</div>
+                `;
+
+                marker.bindPopup(popupContent);
+                marker.stationData = station;
+                markers.push(marker);
+
+                // Add to cluster group instead of directly to map
+                substationCluster.addLayer(marker);
+            });
+
+            // Add the cluster group to the map
+            map.addLayer(substationCluster);
+        }
+
+        // Substation filter state
+        const substationFilters = {
+            show380kV: true,
+            show220kV: true,
+            show110kVTrans: false,
+            showAll: false
+        };
+
+        // Parse voltage string to numeric kV value
+        function parseVoltageKv(voltageStr) {
+            if (!voltageStr) return 0;
+            const match = voltageStr.match(/(\d+)/);
+            return match ? parseInt(match[1], 10) : 0;
+        }
+
+        // Check if substation should be shown based on current filters
+        function shouldShowSubstation(station, filters) {
+            if (filters.showAll) return true;
+
+            const voltageKv = parseVoltageKv(station.voltage);
+
+            // 380kV filter
+            if (filters.show380kV && voltageKv >= 380) return true;
+
+            // 220kV filter (220-379kV)
+            if (filters.show220kV && voltageKv >= 220 && voltageKv < 380) return true;
+
+            // 110kV Transmission only (110-219kV AND type is Transmission)
+            if (filters.show110kVTrans && voltageKv >= 110 && voltageKv < 220 && station.type === 'Transmission') return true;
+
+            return false;
+        }
+
+        // Apply current filters and redisplay substations
+        function applySubstationFilters() {
+            if (!document.getElementById('toggle-substations').checked) {
+                return; // Substations layer is off
+            }
+
+            const filtered = substationsData.filter(station => shouldShowSubstation(station, substationFilters));
+            displaySubstations(filtered);
+        }
+
+        // Update filter counts in the UI
+        function updateFilterCounts() {
+            const count380kV = substationsData.filter(s => parseVoltageKv(s.voltage) >= 380).length;
+            const count220kV = substationsData.filter(s => {
+                const kv = parseVoltageKv(s.voltage);
+                return kv >= 220 && kv < 380;
+            }).length;
+            const count110kVTrans = substationsData.filter(s => {
+                const kv = parseVoltageKv(s.voltage);
+                return kv >= 110 && kv < 220 && s.type === 'Transmission';
+            }).length;
+            const countAll = substationsData.length;
+
+            document.getElementById('count-380kv').textContent = `(${count380kV})`;
+            document.getElementById('count-220kv').textContent = `(${count220kV})`;
+            document.getElementById('count-110kv-trans').textContent = `(${count110kVTrans})`;
+            document.getElementById('count-all').textContent = `(${countAll})`;
+        }
+
+        // Save filter preferences to localStorage
+        function saveFilterPreferences() {
+            localStorage.setItem('substationFilters', JSON.stringify(substationFilters));
+        }
+
+        // Load filter preferences from localStorage
+        function loadFilterPreferences() {
+            const saved = localStorage.getItem('substationFilters');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                Object.assign(substationFilters, parsed);
+                // Update checkbox states
+                document.getElementById('filter-380kv').checked = substationFilters.show380kV;
+                document.getElementById('filter-220kv').checked = substationFilters.show220kV;
+                document.getElementById('filter-110kv-trans').checked = substationFilters.show110kVTrans;
+                document.getElementById('filter-show-all').checked = substationFilters.showAll;
+            }
+        }
+
+        // Setup substation filter checkbox event listeners
+        function setupSubstationFilters() {
+            document.getElementById('filter-380kv').addEventListener('change', function() {
+                substationFilters.show380kV = this.checked;
+                // Uncheck "Show All" if a specific filter is changed
+                if (!this.checked && substationFilters.showAll) {
+                    substationFilters.showAll = false;
+                    document.getElementById('filter-show-all').checked = false;
+                }
+                saveFilterPreferences();
+                applySubstationFilters();
+            });
+
+            document.getElementById('filter-220kv').addEventListener('change', function() {
+                substationFilters.show220kV = this.checked;
+                if (!this.checked && substationFilters.showAll) {
+                    substationFilters.showAll = false;
+                    document.getElementById('filter-show-all').checked = false;
+                }
+                saveFilterPreferences();
+                applySubstationFilters();
+            });
+
+            document.getElementById('filter-110kv-trans').addEventListener('change', function() {
+                substationFilters.show110kVTrans = this.checked;
+                if (!this.checked && substationFilters.showAll) {
+                    substationFilters.showAll = false;
+                    document.getElementById('filter-show-all').checked = false;
+                }
+                saveFilterPreferences();
+                applySubstationFilters();
+            });
+
+            document.getElementById('filter-show-all').addEventListener('change', function() {
+                substationFilters.showAll = this.checked;
+                // When "Show All" is checked, also check all other filters visually
+                if (this.checked) {
+                    substationFilters.show380kV = true;
+                    substationFilters.show220kV = true;
+                    substationFilters.show110kVTrans = true;
+                    document.getElementById('filter-380kv').checked = true;
+                    document.getElementById('filter-220kv').checked = true;
+                    document.getElementById('filter-110kv-trans').checked = true;
+                }
+                saveFilterPreferences();
+                applySubstationFilters();
+            });
+        }
+
+        // Create diamond icon for BESS markers
+        function createDiamondIcon(color, size) {
+            size = size || getBessMarkerSize(map.getZoom());
+            const borderWidth = size > 12 ? 2 : 1;
+            return L.divIcon({
+                className: 'bess-marker',
+                html: `<div style="
+                    width: ${size}px;
+                    height: ${size}px;
+                    background: ${color};
+                    border: ${borderWidth}px solid #333;
+                    transform: rotate(45deg);
+                    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+                "></div>`,
+                iconSize: [size, size],
+                iconAnchor: [size/2, size/2],
+                popupAnchor: [0, -size/2]
+            });
+        }
+
+        // Display BESS assets on map
+        function displayBess(assets) {
+            bessMarkers.forEach(marker => map.removeLayer(marker));
+            bessMarkers = [];
+
+            assets.forEach(asset => {
+                const color = bessStatusColors[asset.status] || bessStatusColors['other'];
+
+                const marker = L.marker([asset.lat, asset.lng], {
+                    icon: createDiamondIcon(color)
+                });
+
+                const dateInfo = asset.dateCommissioned ?
+                    `<div class="popup-detail"><strong>Commissioned:</strong> ${asset.dateCommissioned}</div>` : '';
+                const notesInfo = asset.notes ?
+                    `<div class="popup-detail" style="font-style: italic; margin-top: 8px;">${asset.notes}</div>` : '';
+
+                const popupContent = `
+                    <div class="popup-title">${asset.name}</div>
+                    <div class="popup-detail"><strong>Capacity:</strong> ${asset.capacity} MW</div>
+                    <div class="popup-detail"><strong>Status:</strong> ${asset.statusEN}</div>
+                    <div class="popup-detail"><strong>Operator:</strong> ${asset.operator}</div>
+                    <div class="popup-detail"><strong>Region:</strong> ${asset.planningAuthority || 'Unknown'}</div>
+                    ${dateInfo}
+                    ${notesInfo}
+                    <div class="popup-voltage" style="background: ${color};">BESS</div>
+                `;
+
+                marker.bindPopup(popupContent);
+                marker.addTo(map);
+                bessMarkers.push(marker);
+
+                marker.bessData = asset;
+            });
+        }
+
+        // Filter BESS by status
+        function filterBess(status) {
+            currentBessFilter = status;
+            if (status === 'all') {
+                displayBess(bessData);
+            } else {
+                const filtered = bessData.filter(asset => asset.status === status);
+                displayBess(filtered);
+            }
+        }
+
+        // Show BESS assets for a Landkreis in a new window
+        function showLandkreisBessWindow(landkreisName) {
+            const landkreisBess = bessData.filter(asset =>
+                asset.planningAuthority && asset.planningAuthority.toLowerCase() === landkreisName.toLowerCase()
+            );
+
+            landkreisBess.sort((a, b) => b.capacity - a.capacity);
+
+            const totalCapacity = landkreisBess.reduce((sum, a) => sum + a.capacity, 0);
+            const operationalCapacity = landkreisBess.filter(a => a.status === 'operational').reduce((sum, a) => sum + a.capacity, 0);
+
+            const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BESS Assets - ${landkreisName}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        h1 {
+            color: #212529;
+            margin-bottom: 10px;
+        }
+        .summary {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .summary p {
+            margin: 5px 0;
+            color: #495057;
+        }
+        .summary strong { color: #212529; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 0.9rem;
+        }
+        th {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            font-weight: 600;
+        }
+        tr:hover { background: #f8f9fa; }
+        .status-operational { color: #00bcd4; font-weight: 600; }
+        .status-construction { color: #ff9800; font-weight: 600; }
+        .status-permitted { color: #4caf50; font-weight: 600; }
+        .capacity { font-weight: 600; color: #1a1a2e; }
+        .no-data { color: #adb5bd; font-style: italic; }
+        .source {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <h1>BESS Assets in ${landkreisName}</h1>
+    <div class="summary">
+        <p><strong>Total Assets:</strong> ${landkreisBess.length}</p>
+        <p><strong>Total Capacity:</strong> ${totalCapacity.toFixed(1)} MW</p>
+        <p><strong>Operational Capacity:</strong> ${operationalCapacity.toFixed(1)} MW</p>
+    </div>
+    ${landkreisBess.length > 0 ? `
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Capacity (MW)</th>
+                <th>Status</th>
+                <th>Operator</th>
+                <th>Commissioned</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${landkreisBess.map(asset => `
+            <tr>
+                <td>${asset.name}</td>
+                <td class="capacity">${asset.capacity}</td>
+                <td class="status-${asset.status}">${asset.statusEN}</td>
+                <td>${asset.operator}</td>
+                <td>${asset.dateCommissioned || '<span class="no-data">-</span>'}</td>
+            </tr>
+            `).join('')}
+        </tbody>
+    </table>
+    ` : '<p style="color: #6c757d; padding: 20px;">No BESS assets found in this region.</p>'}
+    <div class="source">
+        Data source: Marktstammdatenregister (MaStR) / Manual compilation
+    </div>
+</body>
+</html>
+            `;
+
+            const newWindow = window.open('', '_blank', 'width=1200,height=600');
+            newWindow.document.write(html);
+            newWindow.document.close();
+        }
+
+        // Setup search functionality
+        function setupSearch() {
+            const searchInput = document.getElementById('search-input');
+            const suggestionsDiv = document.getElementById('suggestions');
+
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase().trim();
+
+                if (query.length < 2) {
+                    suggestionsDiv.style.display = 'none';
+                    return;
+                }
+
+                // Search substations
+                const substationMatches = substationsData.filter(station =>
+                    station.name.toLowerCase().includes(query)
+                ).slice(0, 6).map(station => ({
+                    ...station,
+                    itemType: 'substation',
+                    displayType: station.type
+                }));
+
+                // Search BESS assets
+                const bessMatches = bessData.filter(asset =>
+                    asset.name.toLowerCase().includes(query)
+                ).slice(0, 4).map(asset => ({
+                    name: asset.name,
+                    lat: asset.lat,
+                    lng: asset.lng,
+                    itemType: 'bess',
+                    displayType: 'BESS',
+                    capacity: asset.capacity,
+                    statusEN: asset.statusEN,
+                    operator: asset.operator
+                }));
+
+                const matches = [...substationMatches, ...bessMatches].slice(0, 10);
+
+                if (matches.length > 0) {
+                    suggestionsDiv.innerHTML = matches.map(item => {
+                        const isBess = item.itemType === 'bess';
+                        const details = isBess
+                            ? `${item.capacity} MW • ${item.statusEN} • ${item.operator}`
+                            : `${item.voltage} • ${item.displayType} • ${item.operator}`;
+                        const badge = isBess
+                            ? '<span style="background: #00bcd4; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; margin-left: 8px;">BESS</span>'
+                            : '<span style="background: #1a1a2e; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; margin-left: 8px;">Substation</span>';
+                        return `
+                            <div class="suggestion-item" data-lat="${item.lat}" data-lng="${item.lng}" data-type="${item.itemType}">
+                                <div class="substation-name">${item.name}${badge}</div>
+                                <div class="substation-details">${details}</div>
+                            </div>
+                        `;
+                    }).join('');
+                    suggestionsDiv.style.display = 'block';
+
+                    document.querySelectorAll('.suggestion-item').forEach(item => {
+                        item.addEventListener('click', () => {
+                            const lat = parseFloat(item.dataset.lat);
+                            const lng = parseFloat(item.dataset.lng);
+                            const itemType = item.dataset.type;
+                            map.setView([lat, lng], 12);
+
+                            if (itemType === 'bess') {
+                                bessMarkers.forEach(marker => {
+                                    if (marker.bessData && marker.bessData.lat === lat && marker.bessData.lng === lng) {
+                                        marker.openPopup();
+                                    }
+                                });
+                            } else {
+                                markers.forEach(marker => {
+                                    if (marker.stationData && marker.stationData.lat === lat && marker.stationData.lng === lng) {
+                                        marker.openPopup();
+                                    }
+                                });
+                            }
+
+                            suggestionsDiv.style.display = 'none';
+                            searchInput.value = item.querySelector('.substation-name').textContent.replace(/BESS|Substation/g, '').trim();
+                        });
+                    });
+                } else {
+                    suggestionsDiv.innerHTML = '<div class="suggestion-item">No results found</div>';
+                    suggestionsDiv.style.display = 'block';
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!searchInput.contains(e.target) && !suggestionsDiv.contains(e.target)) {
+                    suggestionsDiv.style.display = 'none';
+                }
+            });
+        }
+
+        // Toggle transmission lines
+        document.getElementById('toggle-lines').addEventListener('change', function() {
+            if (transmissionLayer) {
+                if (this.checked) {
+                    transmissionLayer.addTo(map);
+                } else {
+                    map.removeLayer(transmissionLayer);
+                }
+            }
+        });
+
+        // Toggle NEP projects
+        document.getElementById('toggle-nep').addEventListener('change', function() {
+            const nepLegend = document.getElementById('nep-legend');
+            if (this.checked) {
+                if (nepLayer) {
+                    nepLayer.addTo(map);
+                }
+                if (nepPointsLayer) {
+                    nepPointsLayer.addTo(map);
+                }
+                if (nepLegend) {
+                    nepLegend.style.display = 'flex';
+                }
+            } else {
+                if (nepLayer) {
+                    map.removeLayer(nepLayer);
+                }
+                if (nepPointsLayer) {
+                    map.removeLayer(nepPointsLayer);
+                }
+                if (nepLegend) {
+                    nepLegend.style.display = 'none';
+                }
+            }
+        });
+
+        // Toggle Landkreise boundaries (lazy loaded)
+        function handleLandkreisToggle(e) {
+            const checkbox = e.target;
+            if (checkbox.checked) {
+                if (landkreisLayer) {
+                    landkreisLayer.addTo(map);
+                    landkreisLayer.bringToBack();
+                } else {
+                    checkbox.disabled = true;
+                    checkbox.parentElement.style.opacity = '0.6';
+                    checkbox.parentElement.querySelector('input').nextSibling.textContent = ' Loading boundaries...';
+
+                    loadLandkreiseBoundaries()
+                        .then(layer => {
+                            layer.addTo(map);
+                            layer.bringToBack();
+                            checkbox.disabled = false;
+                            checkbox.parentElement.style.opacity = '1';
+                            checkbox.parentElement.querySelector('input').nextSibling.textContent = ' Landkreise Boundaries';
+                        })
+                        .catch(() => {
+                            checkbox.checked = false;
+                            checkbox.disabled = false;
+                            checkbox.parentElement.style.opacity = '1';
+                            checkbox.parentElement.querySelector('input').nextSibling.textContent = ' Landkreise Boundaries (failed)';
+                        });
+                }
+            } else {
+                if (landkreisLayer) {
+                    map.removeLayer(landkreisLayer);
+                }
+                landkreisInfoPanel.style.display = 'none';
+            }
+        }
+        document.getElementById('toggle-landkreise').addEventListener('change', handleLandkreisToggle);
+
+        // Toggle BESS visibility
+        document.getElementById('toggle-bess').addEventListener('change', function() {
+            if (this.checked) {
+                filterBess(currentBessFilter);
+            } else {
+                bessMarkers.forEach(marker => map.removeLayer(marker));
+                bessMarkers = [];
+            }
+        });
+
+        // BESS filter functionality
+        document.querySelectorAll('.bess-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.bess-filter').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const filter = btn.dataset.bessFilter;
+
+                if (document.getElementById('toggle-bess').checked) {
+                    filterBess(filter);
+                } else {
+                    currentBessFilter = filter;
+                }
+            });
+        });
+
+        // Toggle substations visibility
+        document.getElementById('toggle-substations').addEventListener('change', function() {
+            if (this.checked) {
+                applySubstationFilters();
+            } else {
+                // Remove cluster layer instead of individual markers
+                if (substationCluster) {
+                    map.removeLayer(substationCluster);
+                }
+                markers = [];
+            }
+        });
+
+        // Options dropdown toggle
+        function toggleOptions(event) {
+            event.stopPropagation();
+            document.getElementById('options-panel').classList.toggle('open');
+        }
+
+        // Close options panel when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.options-dropdown')) {
+                document.getElementById('options-panel').classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>
