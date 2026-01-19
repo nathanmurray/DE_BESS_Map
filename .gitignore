@@ -1,0 +1,15 @@
+# Large data files (can be regenerated with fetch scripts)
+substations-de.json
+transmission-lines-de.geojson
+
+# MaStR cache (1.2GB)
+.mastr_cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS files
+.DS_Store
